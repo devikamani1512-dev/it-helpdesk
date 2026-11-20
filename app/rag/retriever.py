@@ -39,7 +39,14 @@ def search_advanced(query, k=3, category=None, fetch_k=6, rerank=True):
         results = db.similarity_search_with_score(query, k=fetch_k)
     if rerank and len(results) > 1:
         results = llm_rerank(query, results)
-    return results[:k]
+        seen, unique = set(), []
+    for doc, score in results:
+        t = doc.metadata.get("title")
+        if t in seen:
+            continue
+        seen.add(t)
+        unique.append((doc, score))
+    return unique[:k]
 
 
 if __name__ == "__main__":

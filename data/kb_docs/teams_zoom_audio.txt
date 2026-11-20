@@ -1,0 +1,12 @@
+Title: Teams or Zoom Audio Not Working
+Category: Software
+Severity: Medium
+Symptoms: In Teams or Zoom meetings, others cannot hear me, I cannot hear others, or the microphone and speaker are not detected.
+Steps:
+1. In the meeting, open Settings and check the correct microphone and speaker are selected.
+2. Check you are not muted in the app and the headset mute button is off.
+3. Open Windows Settings > Privacy > Microphone and allow apps to access the microphone.
+4. Unplug and re-plug the headset or try another USB port.
+5. Close the app fully and rejoin the meeting.
+6. Restart the laptop if the device still does not appear.
+Escalate if: No audio device appears in Windows Sound settings even after restart, or the problem happens with every headset.

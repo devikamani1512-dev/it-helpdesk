@@ -1,0 +1,11 @@
+Title: Account Locked After Wrong Password
+Category: Account
+Severity: Medium
+Symptoms: Message says the account is locked or disabled after too many wrong password attempts.
+Steps:
+1. Wait 15 to 30 minutes, most accounts unlock automatically.
+2. Check Caps Lock and keyboard language before typing the password.
+3. Try signing in from one device only, other devices with an old saved password can lock the account again.
+4. Update the saved password on phone, email app and mapped drives.
+5. Use the self-service portal to unlock if available.
+Escalate if: The account stays locked after 30 minutes, or you see locked attempts you did not make (possible attack).

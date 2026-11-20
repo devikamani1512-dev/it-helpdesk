@@ -1,0 +1,12 @@
+Title: Windows Update Stuck or Failing
+Category: Software
+Severity: Medium
+Symptoms: Windows Update is stuck at a percentage, restarts in a loop, or shows an error code.
+Steps:
+1. Wait at least 30 to 60 minutes, large updates can look stuck.
+2. Check there is enough free disk space, at least 10 GB.
+3. Restart the laptop and try Windows Update again.
+4. Run Settings > System > Troubleshoot > Other troubleshooters > Windows Update.
+5. Disconnect extra USB devices and try again.
+6. Pause updates for a day and retry later if needed.
+Escalate if: The laptop is stuck in a restart loop, shows a blue screen after update, or the same error code repeats.

@@ -1,0 +1,11 @@
+Title: VPN MFA Code Not Working
+Category: Account
+Severity: Medium
+Symptoms: VPN asks for a verification code but the code is rejected, the approval notification never arrives, or MFA prompt keeps repeating.
+Steps:
+1. Check the phone date and time are set to automatic, wrong time makes codes fail.
+2. Wait for the next code to refresh and enter it within 30 seconds.
+3. Open the authenticator app and make sure notifications are allowed.
+4. Check phone has internet connection.
+5. Disconnect VPN, close the client and sign in again.
+Escalate if: You got a new phone, lost the phone, or the authenticator app was removed. MFA reset needs identity verification by IT.

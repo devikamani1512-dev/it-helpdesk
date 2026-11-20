@@ -1,0 +1,11 @@
+Title: Cannot Access Shared Drive or Network Folder
+Category: Account
+Severity: Medium
+Symptoms: Shared drive is missing, access denied message appears, or the network folder does not open.
+Steps:
+1. Check you are connected to the office network or VPN.
+2. Open File Explorer and type the shared drive path again.
+3. Disconnect and re-map the network drive.
+4. Sign out and sign in again so permissions refresh.
+5. Check the same folder with a colleague to see if it is only your account.
+Escalate if: You see Access Denied for a folder you should have access to. Folder permission needs approval from the folder owner and IT.

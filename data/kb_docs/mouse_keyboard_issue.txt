@@ -1,0 +1,12 @@
+Title: Mouse or Keyboard Not Working
+Category: Hardware
+Severity: Low
+Symptoms: Mouse pointer does not move, keys do not type, or some keys are stuck or typing wrong characters.
+Steps:
+1. Unplug and re-plug the USB mouse or keyboard, or try a different USB port.
+2. For wireless devices, replace the batteries and check the USB receiver is plugged in.
+3. Test the device on another computer to see if it is faulty.
+4. Check the keyboard language and layout in Windows settings.
+5. Restart the laptop.
+6. Clean the device if keys are sticky.
+Escalate if: The laptop built-in keyboard or touchpad stops working, or the device is faulty and needs replacement.

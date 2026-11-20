@@ -1,0 +1,12 @@
+Title: Slow Internet Speed
+Category: Network
+Severity: Low
+Symptoms: Websites and downloads load slowly, video calls lag, but the internet is connected.
+Steps:
+1. Run a speed test and note the result.
+2. Move closer to the WiFi router or use a LAN cable.
+3. Close heavy apps, downloads and extra browser tabs.
+4. Restart the router by unplugging it for 30 seconds.
+5. Disconnect other devices that are streaming or downloading.
+6. Try a different network such as a mobile hotspot to see if the issue is the network.
+Escalate if: Many users in the same area report slowness, or the speed stays far below the normal plan after restart.

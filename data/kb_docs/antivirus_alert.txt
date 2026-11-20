@@ -1,0 +1,12 @@
+Title: Antivirus Alert or Malware Detected
+Category: Security
+Severity: High
+Symptoms: Antivirus shows a threat warning, a file is quarantined, pop-ups appear, or the laptop behaves strangely after downloading something.
+Steps:
+1. Do not open or run the flagged file.
+2. Disconnect from WiFi or unplug the network cable if the threat is active.
+3. Let the antivirus finish quarantine, do not click Allow or Ignore.
+4. Run a full system scan.
+5. Do not enter passwords until the scan is clean.
+6. Report the alert to IT with the file name and time.
+Escalate if: The threat comes back after a scan, ransomware message appears, or files are renamed or locked. Escalate immediately.

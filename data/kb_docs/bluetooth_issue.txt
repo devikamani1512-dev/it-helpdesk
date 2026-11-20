@@ -1,0 +1,12 @@
+Title: Bluetooth Device Not Connecting
+Category: Hardware
+Severity: Low
+Symptoms: Bluetooth headphones, mouse or keyboard do not pair, keep disconnecting, or Bluetooth option is missing in Windows.
+Steps:
+1. Turn Bluetooth off and on from the Windows quick settings.
+2. Check the device is charged and in pairing mode.
+3. Remove the device from Settings > Bluetooth and add it again.
+4. Turn off Airplane mode.
+5. Restart the laptop and try again.
+6. Update the Bluetooth driver from Device Manager.
+Escalate if: The Bluetooth toggle is missing completely or Device Manager shows no Bluetooth adapter.

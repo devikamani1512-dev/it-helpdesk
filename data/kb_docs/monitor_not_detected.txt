@@ -1,0 +1,12 @@
+Title: Monitor or Second Screen Not Detected
+Category: Hardware
+Severity: Low
+Symptoms: External monitor shows no signal, second screen is not detected, or the display is blank or flickering.
+Steps:
+1. Check the HDMI or DisplayPort cable is firmly connected at both ends.
+2. Press Windows key + P and choose Extend or Duplicate.
+3. Make sure the monitor is powered on and the correct input source is selected.
+4. Open Settings > System > Display and click Detect.
+5. Try a different cable or a different port.
+6. Restart the laptop with the monitor connected.
+Escalate if: The monitor works on another laptop but not on yours after trying a new cable, or the laptop screen itself is cracked or blank.
