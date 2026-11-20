@@ -1,0 +1,14 @@
+Title: Printer Not Printing
+Category: Hardware
+Severity: Low
+
+Symptoms:
+- Print job stuck in queue
+
+Steps:
+1. Check printer power and paper
+2. Clear the print queue
+3. Restart Print Spooler service
+4. Reinstall printer driver
+
+Escalate if: Printer shows hardware error light.

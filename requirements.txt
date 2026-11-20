@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+langchain
+langchain-openai
+langchain-community
+langgraph
+chromadb
+sqlalchemy
+psycopg2-binary
+redis
+python-dotenv
+pydantic-settings
+mcp

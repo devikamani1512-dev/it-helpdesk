@@ -1,0 +1,14 @@
+Title: WiFi Connected but No Internet
+Category: Network
+Severity: Low
+
+Symptoms:
+- WiFi shows connected but websites do not open
+
+Steps:
+1. Turn WiFi off and on
+2. Forget the network and reconnect
+3. Run: ipconfig /release then ipconfig /renew
+4. Restart the router if it is your own
+
+Escalate if: Other users also have the same problem (possible outage).

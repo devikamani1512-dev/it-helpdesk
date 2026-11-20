@@ -1,0 +1,14 @@
+Title: Outlook Not Opening
+Category: Software
+Severity: Medium
+
+Symptoms:
+- Outlook crashes or stuck on "Loading profile"
+
+Steps:
+1. Close Outlook fully from Task Manager
+2. Start Outlook in safe mode: outlook.exe /safe
+3. Disable add-ins
+4. Repair Office from Control Panel
+
+Escalate if: Profile is corrupted, IT engineer needs to recreate it.

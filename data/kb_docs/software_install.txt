@@ -1,0 +1,13 @@
+Title: Software Installation Request
+Category: Software
+Severity: Low
+
+Symptoms:
+- User needs a new application installed
+
+Steps:
+1. Check if the software is in the approved software list
+2. If approved, install from the company Software Center
+3. If not approved, raise a request with manager approval
+
+Escalate if: Software is not in the approved list. Requires human approval before installation.

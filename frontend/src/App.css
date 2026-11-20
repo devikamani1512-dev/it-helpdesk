@@ -1,0 +1,15 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6fa; }
+.app { max-width: 760px; margin: 0 auto; padding: 16px; }
+nav button { padding: 8px 16px; margin-right: 8px; border: 0; border-radius: 6px; cursor: pointer; }
+nav .on { background: #2563eb; color: #fff; }
+.box { background: #fff; border-radius: 10px; padding: 12px; margin-top: 12px; }
+.msgs { height: 380px; overflow-y: auto; }
+.msg { padding: 8px 12px; margin: 8px 0; border-radius: 10px; max-width: 85%; }
+.user { background: #dbeafe; margin-left: auto; }
+.agent { background: #f1f5f9; }
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.row input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.ok { background: #16a34a; color: #fff; } .no { background: #dc2626; color: #fff; }
+button { padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }

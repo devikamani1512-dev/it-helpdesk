@@ -1,0 +1,15 @@
+Title: Disk Space Full
+Category: Hardware
+Severity: Low
+
+Symptoms:
+- "Low disk space" warning on C drive
+- Laptop becomes slow, cannot save files
+
+Steps:
+1. Empty the Recycle Bin
+2. Run Disk Cleanup and delete temporary files
+3. Uninstall unused applications
+4. Move large files to a network drive or cloud storage
+
+Escalate if: Disk is still above 95% full after cleanup, may need a disk upgrade.

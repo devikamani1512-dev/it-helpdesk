@@ -1,0 +1,14 @@
+Title: Spam and Phishing Email
+Category: Security
+Severity: High
+
+Symptoms:
+- User receives suspicious emails with unknown links or attachments
+
+Steps:
+1. Do NOT click any link or open any attachment
+2. Report using the "Report Phishing" button in Outlook
+3. Delete the email
+4. If the user already clicked the link, change the password immediately
+
+Escalate if: User clicked a link or entered credentials. Escalate to the Security team immediately.

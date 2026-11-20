@@ -1,0 +1,14 @@
+Title: Blue Screen Error (BSOD)
+Category: Hardware
+Severity: High
+
+Symptoms:
+- Blue screen with a stop code, laptop restarts suddenly
+
+Steps:
+1. Note the stop code shown on screen
+2. Restart and check if it repeats
+3. Boot in Safe Mode and uninstall recently installed software or drivers
+4. Run: sfc /scannow
+
+Escalate if: BSOD repeats more than once. Always escalate to the hardware team.

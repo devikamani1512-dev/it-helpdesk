@@ -1,0 +1,16 @@
+Title: Laptop Running Slow
+Category: Hardware
+Severity: Low
+
+Symptoms:
+- Applications take long to open
+- Fan runs loudly, system hangs
+
+Steps:
+1. Restart the laptop
+2. Open Task Manager and close high CPU or memory apps
+3. Disable unnecessary startup programs
+4. Check for pending Windows updates
+5. Run an antivirus scan
+
+Escalate if: Problem continues after all steps, hardware check needed (RAM or HDD).
