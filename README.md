@@ -126,3 +126,17 @@ POST /chat
 ## RAG Evaluation
 
 Run with `python -m app.eval` (local venv). 28 questions: 20 easy and 8 hard (vague wording, Tanglish, typos). Each question has one
+
+## Screenshots
+
+### Chat (RAG answer with tool result)
+![Chat](docs/screenshots/chat-wifi.png)
+
+### Human approval for risky action
+![Approval gate](docs/screenshots/approval-gate.png)
+
+### Critical issue escalated with ticket
+![Escalation](docs/screenshots/escalation-ticket.png)
+
+### Incident report![alt text](image.png)
+![Incident report](docs/screenshots/incident-report.png)
