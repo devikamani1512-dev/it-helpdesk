@@ -138,6 +138,7 @@ function Chat() {
 function Incidents() {
   const [rows, setRows] = useState([]);
   const [report, setReport] = useState("");
+  const [showAll, setShowAll] = useState(false);
   useEffect(() => { call("/incidents").then(setRows).catch((e) => setReport("❌ " + e.message)); }, []);
   const open = (id) => call(`/report/${id}`).then(setReport).catch((e) => setReport("❌ " + e.message));
 
@@ -146,7 +147,7 @@ function Incidents() {
       <table>
         <thead><tr><th>ID</th><th>Issue</th><th>Category</th><th>Severity</th><th>Status</th><th></th></tr></thead>
         <tbody>
-          {rows.map((r) => (
+          {(showAll ? rows : rows.slice(0, 10)).map((r) => (
             <tr key={r.id}>
               <td>{r.id}</td><td>{r.issue}</td><td>{r.category}</td>
               <td><span className={`tag ${r.severity}`}>{r.severity}</span></td>
@@ -156,6 +157,11 @@ function Incidents() {
           ))}
         </tbody>
       </table>
+      {rows.length > 10 && (
+  <button style={{ marginTop: 10 }} onClick={() => setShowAll(!showAll)}>
+    {showAll ? "Show latest 10" : `Show all (${rows.length})`}
+  </button>
+)}
       {report && <div className="report"><ReactMarkdown remarkPlugins={[remarkGfm]}>{report}</ReactMarkdown></div>}
     </div>
   );
