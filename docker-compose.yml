@@ -42,7 +42,16 @@ services:
     volumes:
       - chroma:/app/data/chroma_db
       - reports:/app/data/reports
-
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+        VITE_API_KEY: ${API_KEY}
+    ports:
+      - "127.0.0.1:3000:8080"
+    depends_on:
+      - api
 volumes:
   pgdata:
   chroma:

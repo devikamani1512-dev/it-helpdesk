@@ -27,7 +27,7 @@ async def lifespan(app):
     yield
 
 app = FastAPI(title="IT Helpdesk Agent", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:5174"],
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000"],
                    allow_methods=["GET", "POST"], allow_headers=["X-API-Key", "Content-Type"])
 key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
