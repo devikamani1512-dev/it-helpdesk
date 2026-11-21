@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+.git/
+.gitignore
+.vscode/
+__pycache__/
+*.pyc
+node_modules/
+frontend/
+data/chroma_db/
+data/reports/
+requirements-full.txt
