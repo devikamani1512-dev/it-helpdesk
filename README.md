@@ -95,6 +95,7 @@ All endpoints need the header `X-API-Key`.
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/chat` | Send an issue. Returns the final result, or `approval_required` with a `run_id` |
+| POST | `/upload` | Upload .txt / .log / .pdf (max 2 MB). Returns `file_id` to attach in `/chat` |
 | POST | `/approve` | Body: `run_id`, `session_id`, `approve` (true/false). Resumes a paused run |
 | GET | `/incidents` | List saved incidents |
 | GET | `/report/{id}` | Incident report as Markdown |
@@ -122,7 +123,9 @@ POST /chat
 - **Containers**: the API runs as a non-root user (`appuser`) and the frontend uses `nginx-unprivileged`.
 - **Key rotation**: rotate `API_KEY` and passwords by editing `.env`, then run `docker compose up -d --force-recreate api` and `docker compose up -d --build` (the key is baked into the React build).
 - **Known limitation**: the API key in the React build is visible in the browser. This is fine for a demo. Production should use user login with JWT and role-based access.
-
+- - **Key rotation**: rotate `API_KEY` ... (line 124, real one)
+- **Known limitation**: the API key in the React build ... (line 125, real one)
+- **File upload safety:** only `.txt`, ... (line 127)
 ## RAG Evaluation
 
 Run with `python -m app.eval` (local venv). 28 questions: 20 easy and 8 hard (vague wording, Tanglish, typos). Each question has one
@@ -138,5 +141,7 @@ Run with `python -m app.eval` (local venv). 28 questions: 20 easy and 8 hard (va
 ### Critical issue escalated with ticket
 ![Escalation](docs/screenshots/escalation-ticket.png)
 
-### Incident report![alt text](image.png)
+### Incident report
 ![Incident report](docs/screenshots/incident-report.png)
+
+- **File upload safety:** only `.txt`, `.log`, `.pdf` allowed; max 2 MB; filename is never used to save files (text is extracted in memory, so no path traversal); passwords are redacted from extracted text; text is truncated to 3000 characters; `/upload` needs the `X-API-Key` header.
