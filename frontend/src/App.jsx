@@ -54,11 +54,12 @@ async function call(path, body) {
   return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
 }
 
-function Chat() {
+function Chat({ onDone }) {
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState("");
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState(null);   // {file_id, filename}
   const add = (role, content) => setMsgs((m) => [...m, { role, content }]);
 
   const handle = (r) => {
@@ -73,13 +74,34 @@ function Chat() {
   const run = async (fn) => {
     setBusy(true);
     try { handle(await fn()); } catch (e) { add("agent", "❌ " + e.message); }
+        setBusy(false);
+    if (onDone) onDone();
+  };
+
+    const upload = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || busy) return;
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", f);
+      const r = await fetch(API + "/upload", { method: "POST", headers: { "X-API-Key": KEY }, body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Upload failed");
+      setFile({ file_id: d.file_id, filename: d.filename });
+    } catch (err) {
+      add("agent", "❌ " + err.message);
+    }
     setBusy(false);
   };
   const send = () => {
     const t = text.trim();
     if (!t || busy) return;
-    setText(""); add("user", t);
-    run(() => call("/chat", { session_id: sid, message: t }));
+        const f = file;
+    setText(""); setFile(null);
+    add("user", f ? `📎 ${f.filename}\n\n${t}` : t);
+    run(() => call("/chat", { session_id: sid, message: t, ...(f ? { file_id: f.file_id } : {}) }));
   };
   const decide = (approve) => {
     const p = pending;
@@ -90,8 +112,50 @@ function Chat() {
 
   return (
     <div className="layout">
-      <aside className="topics">
-        <h3>What can I help with?</h3>
+      <div className="panel chatbox">
+        <div className="msgs">
+          {msgs.length === 0 && (
+            <div className="empty">
+              <div className="orb">🤖</div>
+              <h2>How can I help you today?</h2>
+              <p>Describe your IT issue or pick a topic from the right.</p>
+            </div>
+          )}
+          {msgs.map((m, i) => (
+            <div key={i} className={`msg ${m.role}`}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+            </div>
+          ))}
+          {busy && (
+            <div className="msg agent typing"><span></span><span></span><span></span> Agent thinking...</div>
+          )}
+        </div>
+        {pending && (
+          <div className="row approve-row">
+            <button className="ok" onClick={() => decide(true)}>Approve</button>
+            <button className="no" onClick={() => decide(false)}>Reject</button>
+          </div>
+        )}
+               {file && (
+          <div className="filechip">
+            📎 {file.filename}
+            <button onClick={() => setFile(null)} title="Remove">✕</button>
+          </div>
+        )}
+        <div className="row">
+          <label className={`clip ${busy || pending ? "off" : ""}`} title="Attach .txt / .log / .pdf">
+            📎
+            <input type="file" accept=".txt,.log,.pdf" hidden onChange={upload} disabled={busy || !!pending} />
+          </label>
+          <input value={text} onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder="Describe your IT issue..." disabled={!!pending} />
+          <button className="send" onClick={send} disabled={busy || !!pending}>Send</button>
+        </div>
+      </div>
+
+      <aside className="panel topics">
+        <h3>Quick topics</h3>
         <p className="hint">Click a topic to fill the question, then press Send.</p>
         {TOPICS.map((c) => (
           <div key={c.name} className="cat">
@@ -105,32 +169,6 @@ function Chat() {
           </div>
         ))}
       </aside>
-
-      <div className="box chatbox">
-        <div className="msgs">
-          {msgs.length === 0 && (
-            <div className="empty">👋 Hi! Describe your IT issue or pick a topic from the left.</div>
-          )}
-          {msgs.map((m, i) => (
-            <div key={i} className={`msg ${m.role}`}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
-            </div>
-          ))}
-          {busy && <div className="msg agent">Agent thinking...</div>}
-        </div>
-        {pending && (
-          <div className="row">
-            <button className="ok" onClick={() => decide(true)}>Approve</button>
-            <button className="no" onClick={() => decide(false)}>Reject</button>
-          </div>
-        )}
-        <div className="row">
-          <input value={text} onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && send()}
-            placeholder="Describe your IT issue..." disabled={!!pending} />
-          <button onClick={send} disabled={busy || !!pending}>Send</button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -142,45 +180,103 @@ function Incidents() {
   useEffect(() => { call("/incidents").then(setRows).catch((e) => setReport("❌ " + e.message)); }, []);
   const open = (id) => call(`/report/${id}`).then(setReport).catch((e) => setReport("❌ " + e.message));
 
+  const critical = rows.filter((r) => r.severity === "Critical").length;
+  const escalated = rows.filter((r) => r.status === "escalated").length;
+  const resolved = rows.filter((r) => r.status === "action_done" || r.status === "suggested_fix").length;
+  const stats = [
+    ["Total incidents", rows.length, "s-blue"],
+    ["Resolved", resolved, "s-green"],
+    ["Escalated", escalated, "s-orange"],
+    ["Critical", critical, "s-red"],
+  ];
+
   return (
-    <div className="box">
-      <table>
-        <thead><tr><th>ID</th><th>Issue</th><th>Category</th><th>Severity</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-          {(showAll ? rows : rows.slice(0, 10)).map((r) => (
-            <tr key={r.id}>
-              <td>{r.id}</td><td>{r.issue}</td><td>{r.category}</td>
-              <td><span className={`tag ${r.severity}`}>{r.severity}</span></td>
-              <td>{r.status}</td>
-              <td><button onClick={() => open(r.id)}>Report</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {rows.length > 10 && (
-  <button style={{ marginTop: 10 }} onClick={() => setShowAll(!showAll)}>
-    {showAll ? "Show latest 10" : `Show all (${rows.length})`}
-  </button>
-)}
-      {report && <div className="report"><ReactMarkdown remarkPlugins={[remarkGfm]}>{report}</ReactMarkdown></div>}
+    <div>
+      <div className="stats">
+        {stats.map(([label, n, cls]) => (
+          <div key={label} className={`stat ${cls}`}>
+            <div className="stat-n">{n}</div>
+            <div className="stat-l">{label}</div>
+          </div>
+        ))}
+      </div>
+      <div className="panel">
+        <table>
+          <thead><tr><th>ID</th><th>Issue</th><th>Category</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {(showAll ? rows : rows.slice(0, 10)).map((r) => (
+              <tr key={r.id}>
+                <td>{r.id}</td><td>{r.issue}</td><td>{r.category}</td>
+                <td><span className={`tag ${r.severity}`}>{r.severity}</span></td>
+                <td>{r.status}</td>
+                <td><button className="mini" onClick={() => open(r.id)}>Report</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {rows.length > 10 && (
+          <button className="mini" style={{ marginTop: 12 }} onClick={() => setShowAll(!showAll)}>
+            {showAll ? "Show latest 10" : `Show all (${rows.length})`}
+          </button>
+        )}
+        {report && <div className="report"><ReactMarkdown remarkPlugins={[remarkGfm]}>{report}</ReactMarkdown></div>}
+      </div>
     </div>
   );
 }
 
 export default function App() {
   const [tab, setTab] = useState("chat");
+  const [chatKey, setChatKey] = useState(0);
+  const [rows, setRows] = useState([]);
+  const loadRows = () => call("/incidents").then(setRows).catch(() => {});
+  useEffect(() => { loadRows(); }, [tab]);
+
+  const resolved = rows.filter((r) => r.status === "action_done" || r.status === "suggested_fix").length;
+  const escalated = rows.filter((r) => r.status === "escalated").length;
+  const newChat = () => { setChatKey((k) => k + 1); setTab("chat"); };
+
   return (
-    <div className="app">
-      <header className="top">
-        <h1>🛠️ IT Helpdesk Agent</h1>
-        <p>Agentic RAG · MCP tools · Human approval · Auto incident reports</p>
-      </header>
-      <nav>
-        <button className={tab === "chat" ? "on" : ""} onClick={() => setTab("chat")}>💬 Chat</button>
-        <button className={tab === "inc" ? "on" : ""} onClick={() => setTab("inc")}>📋 Incidents</button>
-      </nav>
-      <div hidden={tab !== "chat"}><Chat /></div>
-      {tab === "inc" && <Incidents />}
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">
+          <div className="logo">🛠️</div>
+          <div><b>IT Helpdesk</b><span>Agent</span></div>
+        </div>
+        <button className="newchat" onClick={newChat}>+ New chat</button>
+        <nav>
+          <button className={tab === "chat" ? "on" : ""} onClick={() => setTab("chat")}>💬 Chat</button>
+          <button className={tab === "inc" ? "on" : ""} onClick={() => setTab("inc")}>📋 Incidents</button>
+        </nav>
+
+        <div className="side-title">Recent issues</div>
+        <div className="recent">
+          {rows.slice(0, 5).map((r) => (
+            <button key={r.id} className="recent-item" title={r.issue} onClick={() => setTab("inc")}>
+              <i className={`dot ${r.severity}`}></i><span>{r.issue}</span>
+            </button>
+          ))}
+          {rows.length === 0 && <div className="none">No incidents yet</div>}
+        </div>
+
+        <div className="live">
+          <div><b>{rows.length}</b><span>Total</span></div>
+          <div><b>{resolved}</b><span>Resolved</span></div>
+          <div><b>{escalated}</b><span>Escalated</span></div>
+        </div>
+
+        <div className="side-foot">
+          <div>Agentic RAG</div><div>MCP tools</div><div>Human approval</div><div>Auto reports</div>
+        </div>
+      </aside>
+      <main className="main">
+        <header className="topbar">
+          <h1>{tab === "chat" ? "Agent Console" : "Incident Dashboard"}</h1>
+          <span className="status"><i></i> Agent online</span>
+        </header>
+        <div hidden={tab !== "chat"}><Chat key={chatKey} onDone={loadRows} /></div>
+        {tab === "inc" && <Incidents />}
+      </main>
     </div>
   );
 }

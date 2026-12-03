@@ -1,7 +1,7 @@
-import os, re, secrets, uuid
+import os, re, secrets, uuid, io
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, Security, Path
+from fastapi import FastAPI, Depends, HTTPException, Security, Path, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from fastapi.security import APIKeyHeader
@@ -38,9 +38,38 @@ def auth(key: str = Security(key_header)):
 def redact(text: str) -> str:
     return re.sub(r"(?i)(password\s*(?:is|:|=)\s*)\S+", r"\1[REDACTED]", text)
 
+UPLOADS = {}   # file_id -> extracted text (memory)
+MAX_BYTES = 2 * 1024 * 1024
+ALLOWED = {".txt", ".log", ".pdf"}
+
+@app.post("/upload", dependencies=[Depends(auth)])
+async def upload(file: UploadFile = File(...)):
+    name = os.path.basename(file.filename or "")
+    ext = os.path.splitext(name)[1].lower()
+    if ext not in ALLOWED:
+        raise HTTPException(400, "Only .txt, .log, .pdf allowed")
+    data = await file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, "File too large (max 2 MB)")
+    if ext == ".pdf":
+        from pypdf import PdfReader
+        try:
+            text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(data)).pages[:10])
+        except Exception:
+            raise HTTPException(400, "Could not read PDF")
+    else:
+        text = data.decode("utf-8", errors="ignore")
+    text = redact(text).strip()[:3000]
+    if not text:
+        raise HTTPException(400, "No readable text in file")
+    file_id = uuid.uuid4().hex
+    UPLOADS[file_id] = text
+    return {"file_id": file_id, "filename": name[:60], "chars": len(text)}
+
 class ChatIn(BaseModel):
     session_id: str = Field(pattern=SID)
     message: str = Field(min_length=1, max_length=1000)
+    file_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
 
 class ApproveIn(BaseModel):
     session_id: str = Field(pattern=SID)
@@ -52,6 +81,7 @@ def respond(r, sid, run_id):
         req = r["__interrupt__"][0].value
         return {"status": "approval_required", "run_id": run_id,
                 "action": req["action"], "arg": req["arg"]}
+    r["issue"] = r["issue"].split("\n\n[Attached file content]\n")[0]
     inc_id = save_incident(r)
     add_message(sid, "agent", r["answer"])
     return {"status": r["status"], "category": r["category"], "severity": r["severity"],
@@ -66,7 +96,9 @@ def chat(body: ChatIn):
     msg = redact(body.message)
     add_message(body.session_id, "user", msg)
     run_id = uuid.uuid4().hex
-    r = agent.invoke({"issue": msg}, {"configurable": {"thread_id": run_id}})
+    text = UPLOADS.get(body.file_id) if body.file_id else None
+    issue = msg + "\n\n[Attached file content]\n" + text if text else msg
+    r = agent.invoke({"issue": issue}, {"configurable": {"thread_id": run_id}})
     return respond(r, body.session_id, run_id)
 
 @app.post("/approve", dependencies=[Depends(auth)])
